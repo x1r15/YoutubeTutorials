@@ -32,8 +32,10 @@ public class PlatformMovement : MonoBehaviour
     private float inAirControl = 0.3f;
     [SerializeField] 
     private float jumpCancelDivider = 2f;
-    [SerializeField] 
+    [SerializeField]
     private float coyoteTime = 0.3f;
+    [SerializeField]
+    private float jumpBufferTime = 0.15f;
 
     [Header("Wall Slide Settings")] 
     [SerializeField]
@@ -89,6 +91,7 @@ public class PlatformMovement : MonoBehaviour
     private float _coyoteTimer;
     private bool _isDashing;
     private bool _canDash = true;
+    private float _jumpBufferTimer;
     
     private void Awake()
     {
@@ -145,10 +148,17 @@ public class PlatformMovement : MonoBehaviour
     private void HandleJumpInput(InputAction.CallbackContext ctx)
     {
         _isJumpButtonPressed = true;
-        
+        _jumpBufferTimer = jumpBufferTime;
+
+        TryJump();
+    }
+
+    private void TryJump()
+    {
         if (!HasCoyoteTimePassed || _jumpsLeft > 0 || (wallJumpEnabled && _isNextToTheWall))
         {
             Jump();
+            _jumpBufferTimer = 0;
             if (!_isGrounded && _isNextToTheWall && wallJumpEnabled)
             {
                 _rb.linearVelocityX = -Mathf.Sign(transform.localScale.x) * horizontalVelocityApplied;
@@ -179,12 +189,14 @@ public class PlatformMovement : MonoBehaviour
             ResetCoyoteTime();
             ResetJumps();
             ResetGlider();
+            ConsumeJumpBuffer();
         }
         
         HandleGliding();
         HandleWalking();
         HandleWallSlide();
         UpdateCoyoteTime();
+        UpdateJumpBuffer();
         LateJumpDecrease();
     }
 
@@ -202,6 +214,22 @@ public class PlatformMovement : MonoBehaviour
         if (!_isGrounded && !HasCoyoteTimePassed)
         {
             _coyoteTimer += Time.deltaTime;
+        }
+    }
+
+    private void UpdateJumpBuffer()
+    {
+        if (_jumpBufferTimer > 0)
+        {
+            _jumpBufferTimer -= Time.deltaTime;
+        }
+    }
+
+    private void ConsumeJumpBuffer()
+    {
+        if (_jumpBufferTimer > 0)
+        {
+            TryJump();
         }
     }
     
