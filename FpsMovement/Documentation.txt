@@ -1,0 +1,21 @@
+FPS Movement System
+===================
+
+Requirements:
+- Cinemachine package
+- New Input System package
+
+Setup:
+1. Add CharacterController component to player GameObject
+2. Attach FpsMovement script to the same GameObject
+3. Assign camera transform reference (Cinemachine virtual camera recommended)
+4. Create Input Actions asset with:
+   - Move (Vector2)
+   - Jump (Button)
+   - Crouch (Button)
+   - Sprint (Button)
+5. Assign InputActionReferences in the inspector
+
+Optional:
+- Configure groundLayers mask to specify walkable surfaces
+- Subscribe to OnStateChanged event for audio/animation hooks
